@@ -239,3 +239,32 @@
     --speculative-num-draft-tokens: 8
     --reasoning-parser: muse
     --tool-call-parser: muse
+
+# zai-org/GLM-5.3  (744B DSA MoE, native MTP heads for EAGLE speculative decoding)
+# MI355X FP8 low-latency (monokernel) recipe from the SGLang cookbook:
+# https://lmsysorg.mintlify.app/cookbook/autoregressive/GLM/GLM-5.3
+- model: zai-org/GLM-5.3
+  env:
+    SGLANG_OPT_USE_TOPK_V2: "false"
+    SGLANG_UNIFIED_RADIX_TREE_CORE_BACKEND: python
+    HSA_ENABLE_SDMA: 0
+    SGLANG_MOE_COPY_WEIGHT_VIEWS_BEFORE_H2D: 1
+  extra_args:
+    --trust-remote-code: true
+    --ep-size: 1
+    --dsa-prefill-backend: triton
+    --dsa-decode-backend: triton
+    --kv-cache-dtype: fp8_e4m3
+    --speculative-algorithm: EAGLE
+    --speculative-num-steps: 3
+    --speculative-eagle-topk: 1
+    --speculative-num-draft-tokens: 4
+    --mem-fraction-static: 0.85
+    --chunked-prefill-size: 32768
+    --enable-amd-monokernel: true
+    --cuda-graph-backend-prefill: breakable
+    --max-running-requests: 80
+    --cuda-graph-max-bs-decode: 80
+    --reasoning-parser: auto
+    --tool-call-parser: auto
+    --watchdog-timeout: 1800

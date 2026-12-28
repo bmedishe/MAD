@@ -1,0 +1,38 @@
+# AgentX agentic trace-replay config for GLM-5.3 (single-node sglang).
+#
+#   python3 run_sglang.py --config configs/agentx_glm_5_3.yaml --benchmark agentic
+#
+# Replays real Claude Code sessions from the SemiAnalysis AgentX v1.0 corpus.
+# Engine tuning (DSA backends, EAGLE speculative decoding, env) is gap-filled
+# from perf.yaml's GLM-5.3 entry, exactly as for the perf sweep.
+#
+# Modeled on configs/example_agentx_dsv4_pro.yaml. Key differences:
+#   * GLM-5.3 uses DSA (DeepSeek Sparse Attention) with triton backends
+#   * EAGLE speculative decoding with native MTP heads (no draft model)
+#   * Context length 131072 (GLM-5.3's max_position_embeddings)
+
+- benchmark: agentic
+  hf_pipeline_tag: text-generation
+  model: zai-org/GLM-5.3
+  tp: 8
+  dtype: auto
+  agentic_harness: agentx
+  result_dir: /myworkspace/agentx_results_glm53
+  extra_args:
+    --context-length: 131072
+  env:
+    SGLANG_TIMEOUT_KEEP_ALIVE: '900'
+
+  agentic:
+    serving:
+      model: auto
+      port: 8000
+      max_model_len: 131072
+      server_metrics: 127.0.0.1:8000
+    run:
+      concurrency: [2, 4, 8]
+      duration: 900
+    workloads:
+      - name: agentx_glm53_small
+        source: profile
+        preset: small

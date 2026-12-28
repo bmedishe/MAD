@@ -873,7 +873,7 @@ def run_serving(model, config):
 
         # run benchmark
         bench_cmd = (
-            "python -m sglang.bench_serving "
+            "python -m sglang.benchmark.serving "
             f"--backend sglang "
             f"--base-url http://localhost:8000 "
             f"--model {model} "
@@ -1225,7 +1225,7 @@ def run_serving_profile(model, config):
             raise RuntimeError("WARMUP_END marker not sent — aborting profile run")
 
         bench_cmd = (
-            "python -m sglang.bench_serving "
+            "python -m sglang.benchmark.serving "
             f"--backend sglang "
             f"--base-url http://localhost:8000 "
             f"--model {model} "
